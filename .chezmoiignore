@@ -7,6 +7,11 @@ README.md
 .ssh/config.d/02-nas-github
 {{- end }}
 
+{{- if ne .profile.name "personal" }}
+.claude/CLAUDE.md
+.gemini/config/GEMINI.md
+{{- end }}
+
 {{- if or (ne .profile.name "personal") (eq .profile.type "synology-nas") }}
 .config/1Password
 .ssh/config.d/00-1password
