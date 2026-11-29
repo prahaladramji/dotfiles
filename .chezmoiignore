@@ -3,19 +3,26 @@ README.md
 
 {{- if ne .profile.type "synology-nas" }}
 .profile
+.config/git/allowed_signers
 .local/bin/homelab
 .ssh/config.d/02-nas-github
+run_onchange_after_nas-install-go.sh
 {{- end }}
 
 {{- if ne .profile.name "personal" }}
-.claude/CLAUDE.md
-.gemini/config/GEMINI.md
+.claude
+.gemini
+.ssh/config.d
 {{- end }}
 
 {{- if or (ne .profile.name "personal") (eq .profile.type "synology-nas") }}
 .config/1Password
 .ssh/config.d/00-1password
 .ssh/config.d/01-home
+{{- end }}
+
+{{- if and (ne .profile.type "synology-nas") (or (ne .chezmoi.os "darwin") (ne .profile.name "personal")) }}
+.local/bin
 {{- end }}
 
 {{- if or (ne .chezmoi.os "darwin") (ne .profile.name "personal") }}
@@ -82,10 +89,6 @@ run_onchange_after_vscode-extensions.sh
 .config/xdg-desktop-portal
 .config/xsettingsd
 {{-   end }}
-{{- end }}
-
-{{- if ne .profile.type "synology-nas" }}
-run_onchange_after_nas-install-go.sh
 {{- end }}
 
 .nvm/.cache
