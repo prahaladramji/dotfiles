@@ -1,0 +1,7 @@
+[user]
+  email = "740299+prahaladramji@users.noreply.github.com"
+{{- if eq .profile.type "synology-nas" }}
+  signingkey = ~/.ssh/id_ed25519_draco_sign
+{{- else }}
+  signingkey = 93AD8FA0D1747C25
+{{- end }}

@@ -11,8 +11,16 @@
   required = true
   smudge = git-lfs smudge -- %f
 
+{{- if eq .profile.type "synology-nas" }}
+[gpg]
+  format = ssh
+
+[gpg "ssh"]
+  allowedSignersFile = ~/.config/git/allowed_signers
+{{- else }}
 [gpg]
   program = gpg
+{{- end }}
 
 [init]
   defaultBranch = main
@@ -30,4 +38,7 @@
   path = config.work
 
 [includeIf "hasconfig:remote.*.url:git@github.com:*/**"]
+  path = public_github_config
+
+[includeIf "hasconfig:remote.*.url:ssh://git@github.com/**"]
   path = public_github_config

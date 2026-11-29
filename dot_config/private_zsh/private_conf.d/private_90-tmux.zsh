@@ -2,6 +2,8 @@
 # variables (exact or prefix match, e.g. vscode -> VSCODE_*) that should
 # skip tmux auto-start:
 TMUX_SKIP=(
+  ANTIGRAVITY
+  CLAUDE
   dumb
   JetBrains-JediTerm
   NVIM
@@ -42,7 +44,11 @@ if [[ -n "${SSH_CONNECTION:-}" ]]; then
   if [[ -S "${SSH_AUTH_SOCK:-}" && "${SSH_AUTH_SOCK}" != "$HOME/.ssh/ssh_auth_sock" ]]; then
     ln -sf "$SSH_AUTH_SOCK" "$HOME/.ssh/ssh_auth_sock"
   fi
-  export SSH_AUTH_SOCK="$HOME/.ssh/ssh_auth_sock"
+  if [[ -S "$HOME/.ssh/ssh_auth_sock" ]]; then
+    export SSH_AUTH_SOCK="$HOME/.ssh/ssh_auth_sock"
+  else
+    unset SSH_AUTH_SOCK
+  fi
 fi
 
 if _should_autostart_tmux; then
