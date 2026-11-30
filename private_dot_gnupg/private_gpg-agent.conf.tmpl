@@ -1,5 +1,5 @@
 default-cache-ttl 86400
 max-cache-ttl 1036800
 {{- if eq .chezmoi.os "darwin" }}
-pinentry-program /opt/homebrew/bin/pinentry-mac
+pinentry-program /opt/homebrew/opt/pinentry-mac/pinentry-mac.app/Contents/MacOS/pinentry-mac
 {{- end }}

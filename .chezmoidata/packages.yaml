@@ -13,7 +13,6 @@ packages:
         - fd
         - fzf
         - gdu
-        - gnupg
         - jq
         - luarocks
         - nvim
@@ -44,6 +43,7 @@ packages:
         - coreutils
         - dnscontrol
         - ffmpeg
+        - gnupg
         - go
         - internetarchive
         - lego
