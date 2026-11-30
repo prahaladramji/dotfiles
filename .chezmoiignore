@@ -12,13 +12,15 @@ run_onchange_after_nas-install-go.sh
 {{- if ne .profile.name "personal" }}
 .claude
 .gemini
-.ssh/config.d
+{{- end }}
+
+{{- if eq .profile.type "synology-nas" }}
+.ssh/config.d/01-home
 {{- end }}
 
 {{- if or (ne .profile.name "personal") (eq .profile.type "synology-nas") }}
 .config/1Password
 .ssh/config.d/00-1password
-.ssh/config.d/01-home
 {{- end }}
 
 {{- if and (ne .profile.type "synology-nas") (or (ne .chezmoi.os "darwin") (ne .profile.name "personal")) }}

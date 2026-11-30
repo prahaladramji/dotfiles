@@ -1,0 +1,14 @@
+{{- if eq .profile.type "virtual" -}}
+Match host draco,*.home.icybit.net exec "timeout 2 env SSH_AUTH_SOCK=$HOME/.1password/forwarded-agent.sock ssh-add -l >/dev/null 2>&1"
+  IdentityAgent "~/.1password/forwarded-agent.sock"
+
+{{ end -}}
+Host draco *.home.icybit.net
+  IdentityAgent "~/.1password/agent.sock"
+
+Host draco
+  HostName draco.home.icybit.net
+  User administrator
+  ForwardAgent no
+  StrictHostKeyChecking no
+  UserKnownHostsFile /dev/null

@@ -1,6 +1,0 @@
-Host draco
-  HostName draco.home.icybit.net
-  User administrator
-  ForwardAgent no
-  StrictHostKeyChecking no
-  UserKnownHostsFile /dev/null
