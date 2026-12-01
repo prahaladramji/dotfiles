@@ -108,7 +108,6 @@ packages:
         - tree-sitter-cli
         - unzip
         - wget
-        - wstunnel
         - xdg-desktop-portal
         - xdg-desktop-portal-gtk
         - yq
