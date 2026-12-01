@@ -20,3 +20,7 @@ scriptTempDir = "~/.cache/chezmoi"
   onepassword.ssh.key = {{ $onePasswordsshKey | quote }}
   onepassword.ssh.vault = {{ $onePasswordsshVault | quote }}
 {{- end }}
+{{- if eq $profileType "laptop" }}
+{{-   $wstunnelSecret := promptStringOnce . "homelab.wstunnel_secret" "DrAcO wstunnel upgrade path secret" }}
+  homelab.wstunnel_secret = {{ $wstunnelSecret | quote }}
+{{- end }}

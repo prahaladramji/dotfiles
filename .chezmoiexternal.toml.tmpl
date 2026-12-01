@@ -44,6 +44,13 @@
   url = "https://github.com/nvm-sh/nvm/archive/master.tar.gz"
   stripComponents = 1
 {{- end }}
+{{- if and (eq .chezmoi.os "linux") (eq .profile.type "laptop") }}
+[".local/bin/wstunnel"]
+  type = "archive-file"
+  url = {{ gitHubLatestReleaseAssetURL "erebe/wstunnel" (printf "wstunnel_*_linux_%s.tar.gz" .chezmoi.arch) | quote }}
+  path = "wstunnel"
+  executable = true
+{{- end }}
 {{- if and (eq .chezmoi.os "linux") (ne .profile.type "synology-nas") }}
 [".local/share/fonts/hack"]
   type = "archive"

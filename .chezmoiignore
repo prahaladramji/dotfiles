@@ -14,7 +14,11 @@ run_onchange_after_nas-install-go.sh
 .gemini
 {{- end }}
 
-{{- if eq .profile.type "synology-nas" }}
+{{- if and (ne .profile.name "personal") (ne .profile.type "laptop") }}
+.ssh/config.d
+{{- end }}
+
+{{- if ne .profile.type "laptop" }}
 .ssh/config.d/01-home
 {{- end }}
 
@@ -23,7 +27,7 @@ run_onchange_after_nas-install-go.sh
 .ssh/config.d/00-1password
 {{- end }}
 
-{{- if and (ne .profile.type "synology-nas") (or (ne .chezmoi.os "darwin") (ne .profile.name "personal")) }}
+{{- if and (ne .profile.type "synology-nas") (or (ne .chezmoi.os "darwin") (ne .profile.name "personal")) (or (ne .chezmoi.os "linux") (ne .profile.type "laptop")) }}
 .local/bin
 {{- end }}
 

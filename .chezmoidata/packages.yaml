@@ -21,6 +21,7 @@ packages:
         - felixkratz/formulae/sketchybar
         - tmux
         - wget
+        - wstunnel
         - yq
       casks:
         - 1password
@@ -107,6 +108,7 @@ packages:
         - tree-sitter-cli
         - unzip
         - wget
+        - wstunnel
         - xdg-desktop-portal
         - xdg-desktop-portal-gtk
         - yq
