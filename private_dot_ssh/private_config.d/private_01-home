@@ -1,0 +1,8 @@
+Host draco
+  HostName draco.home.icybit.net
+  User administrator
+  IdentityAgent "~/.1password/agent.sock"
+  ForwardAgent no
+  CanonicalizeHostname no
+  GSSAPIAuthentication no
+  HostbasedAuthentication no

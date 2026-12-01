@@ -27,7 +27,7 @@ run_onchange_after_nas-install-go.sh
 .ssh/config.d/00-1password
 {{- end }}
 
-{{- if and (ne .profile.type "synology-nas") (or (ne .chezmoi.os "darwin") (ne .profile.name "personal")) (or (ne .chezmoi.os "linux") (ne .profile.type "laptop")) }}
+{{- if and (ne .profile.type "synology-nas") (or (ne .chezmoi.os "darwin") (ne .profile.name "personal")) }}
 .local/bin
 {{- end }}
 

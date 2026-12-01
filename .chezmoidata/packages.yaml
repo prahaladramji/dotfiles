@@ -21,7 +21,6 @@ packages:
         - felixkratz/formulae/sketchybar
         - tmux
         - wget
-        - wstunnel
         - yq
       casks:
         - 1password
