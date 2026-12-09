@@ -44,6 +44,7 @@ Library
 .config/sketchybar
 run_onchange_darwin-install-packages.sh
 run_onchange_after_darwin-defaults.sh
+run_onchange_after_darwin-install-alacritty.sh
 {{- end }}
 
 {{- if or (eq .chezmoi.os "darwin") (eq .profile.type "synology-nas") }}

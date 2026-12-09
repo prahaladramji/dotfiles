@@ -1,0 +1,75 @@
+{{- if eq .chezmoi.os "darwin" -}}
+{{- $release := gitHubLatestRelease "alacritty/alacritty" -}}
+{{- $tag := $release.TagName -}}
+{{- $version := trimPrefix "v" $tag -}}
+{{- $dmgURL := gitHubLatestReleaseAssetURL "alacritty/alacritty" "Alacritty-v*.dmg" -}}
+#!/bin/zsh
+set -euo pipefail
+
+# Track upstream GitHub release so chezmoi re-runs this script on new releases
+# alacritty release: {{ $tag }}
+TARGET_VERSION={{ $version | quote }}
+DMG_URL={{ $dmgURL | quote }}
+
+if ! command -v brew >/dev/null 2>&1 && [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+# Uninstall the disabled Homebrew alacritty cask if still present (e.g., on work
+# profile where brew bundle cleanup is not run automatically)
+if command -v brew >/dev/null 2>&1 && brew list --cask alacritty >/dev/null 2>&1; then
+  echo "==> Uninstalling disabled Homebrew alacritty cask..."
+  brew uninstall --cask alacritty
+fi
+
+installed_version=""
+if [[ -f /Applications/Alacritty.app/Contents/Info.plist ]]; then
+  installed_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/Alacritty.app/Contents/Info.plist 2>/dev/null || true)"
+fi
+
+if [[ "$installed_version" != "$TARGET_VERSION" ]]; then
+  echo "==> Installing Alacritty v${TARGET_VERSION} from upstream GitHub release..."
+  TMP_DIR="$(mktemp -d)"
+  MOUNT_DIR="$TMP_DIR/mnt"
+  DMG_PATH="$TMP_DIR/Alacritty.dmg"
+  STAGING_APP="/Applications/.Alacritty.app.tmp"
+  mkdir -p "$MOUNT_DIR"
+  mounted=0
+
+  cleanup() {
+    if (( mounted )); then
+      hdiutil detach "$MOUNT_DIR" -quiet || hdiutil detach "$MOUNT_DIR" -force -quiet || true
+    fi
+    rm -rf "$TMP_DIR" "$STAGING_APP"
+  }
+  trap cleanup EXIT
+
+  curl -fsSL -o "$DMG_PATH" "$DMG_URL"
+  hdiutil attach -nobrowse -readonly -mountpoint "$MOUNT_DIR" "$DMG_PATH" </dev/null >/dev/null
+  mounted=1
+
+  rm -rf "$STAGING_APP"
+  ditto "$MOUNT_DIR/Alacritty.app" "$STAGING_APP"
+  rm -rf /Applications/Alacritty.app
+  mv "$STAGING_APP" /Applications/Alacritty.app
+  xattr -dr com.apple.quarantine /Applications/Alacritty.app 2>/dev/null || true
+fi
+
+# Link CLI binary, Zsh completion, and terminfo into user paths (keeping /opt/homebrew clean)
+mkdir -p "$HOME/.local/bin"
+ln -sfn /Applications/Alacritty.app/Contents/MacOS/alacritty "$HOME/.local/bin/alacritty"
+
+if [[ -f /Applications/Alacritty.app/Contents/Resources/completions/_alacritty ]]; then
+  mkdir -p "$HOME/.cache/oh-my-zsh/completions"
+  ln -sfn /Applications/Alacritty.app/Contents/Resources/completions/_alacritty "$HOME/.cache/oh-my-zsh/completions/_alacritty"
+fi
+
+if [[ -d /Applications/Alacritty.app/Contents/Resources/61 ]]; then
+  mkdir -p "$HOME/.terminfo/61"
+  for entry in alacritty alacritty-direct; do
+    if [[ -f "/Applications/Alacritty.app/Contents/Resources/61/$entry" ]]; then
+      ln -sfn "/Applications/Alacritty.app/Contents/Resources/61/$entry" "$HOME/.terminfo/61/$entry"
+    fi
+  done
+fi
+{{- end -}}

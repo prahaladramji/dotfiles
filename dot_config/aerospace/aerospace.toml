@@ -88,7 +88,7 @@ gaps.outer.right = 8
 
 # --- Basics ---
 # Start a terminal ($mod+Return in Sway/i3; reuse single Alacritty process via IPC)
-alt-enter = 'exec-and-forget /opt/homebrew/bin/alacritty msg create-window || open -a Alacritty'
+alt-enter = 'exec-and-forget $HOME/.local/bin/alacritty msg create-window || open -a Alacritty'
 
 # Kill focused window ($mod+Shift+q in Sway/i3; --quit-if-last-window cleanly quits
 # apps like Alacritty once their last window closes)
