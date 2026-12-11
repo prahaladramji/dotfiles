@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Cross-machine signed Git preflight & verification helper (laptop, draco, ai-workspace).
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: git-guard <command> [repo-dir]
+
+Commands:
+  preflight [repo-dir]    Verify signing config/key, hooksPath, pre-commit hook, and repo health
+  verify-head [repo-dir]  Verify cryptographic signature on HEAD commit
+USAGE
+}
+
+resolve_repo() {
+  local dir="${1:-.}"
+  git -C "$dir" rev-parse --show-toplevel
+}
+
+cmd_preflight() {
+  local repo
+  repo="$(resolve_repo "${1:-.}")"
+  local fail=0
+
+  echo "=== git-guard preflight: ${repo} ==="
+
+  local gpgsign
+  gpgsign="$(git -C "$repo" config --bool --get commit.gpgsign 2>/dev/null || echo false)"
+  if [[ "$gpgsign" != "true" ]]; then
+    echo "  [FAIL] commit.gpgsign is not true (got: ${gpgsign})" >&2
+    fail=1
+  else
+    echo "  [OK]   commit.gpgsign = true"
+  fi
+
+  local fmt key
+  fmt="$(git -C "$repo" config --get gpg.format 2>/dev/null || echo openpgp)"
+  key="$(git -C "$repo" config --get user.signingkey 2>/dev/null || true)"
+  if [[ -z "$key" ]]; then
+    echo "  [FAIL] user.signingkey is not set" >&2
+    fail=1
+  elif [[ "$fmt" == "ssh" ]]; then
+    local expanded="${key/#\~/$HOME}"
+    if [[ -r "$expanded" ]]; then
+      echo "  [OK]   SSH signing key readable (${expanded})"
+    else
+      echo "  [FAIL] SSH signing key not readable: ${expanded}" >&2
+      fail=1
+    fi
+  else
+    if command -v gpg >/dev/null 2>&1 && gpg --list-secret-keys "$key" >/dev/null 2>&1; then
+      echo "  [OK]   GPG signing key available (${key})"
+    else
+      echo "  [FAIL] GPG signing key not available in keyring: ${key}" >&2
+      fail=1
+    fi
+  fi
+
+  if [[ -d "${repo}/.githooks" ]]; then
+    local hpath
+    hpath="$(git -C "$repo" config --get core.hooksPath 2>/dev/null || true)"
+    if [[ "$hpath" != ".githooks" ]]; then
+      echo "  [WARN] core.hooksPath is '${hpath:-<unset>}' (expected .githooks) — activating now"
+      git -C "$repo" config core.hooksPath .githooks
+    fi
+    echo "  [OK]   core.hooksPath = .githooks"
+    if [[ -x "${repo}/.githooks/pre-commit" ]]; then
+      if (cd "$repo" && .githooks/pre-commit); then
+        echo "  [OK]   .githooks/pre-commit passed"
+      else
+        echo "  [FAIL] .githooks/pre-commit failed" >&2
+        fail=1
+      fi
+    fi
+  fi
+
+  if git -C "$repo" status --porcelain >/dev/null; then
+    echo "  [OK]   git status clean/readable"
+  else
+    echo "  [FAIL] git status failed (check file permissions/ownership)" >&2
+    fail=1
+  fi
+
+  return "$fail"
+}
+
+cmd_verify_head() {
+  local repo
+  repo="$(resolve_repo "${1:-.}")"
+  if git -C "$repo" verify-commit HEAD >/dev/null 2>&1; then
+    echo "[OK] HEAD commit signature verified in ${repo}"
+    git -C "$repo" log -1 --format="  %h %G? %GS %s"
+    return 0
+  fi
+  echo "[FAIL] HEAD commit signature verification failed in ${repo}" >&2
+  git -C "$repo" log -1 --show-signature >&2 || true
+  return 1
+}
+
+cmd="${1:-}"
+shift || true
+case "$cmd" in
+  preflight)   cmd_preflight "$@" ;;
+  verify-head) cmd_verify_head "$@" ;;
+  -h|--help|"") usage ;;
+  *) echo "Unknown command: $cmd" >&2; usage >&2; exit 1 ;;
+esac

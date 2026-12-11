@@ -16,3 +16,4 @@
 
 ## Homelab Location
 - Primary homelab repository lives at `/volume1/docker` on Synology NAS `draco` (`git@github.com:prahaladramji/homelab.git`), mounted at `/Volumes/docker` on macOS when connected.
+- Use `git-guard preflight` / `git-guard verify-head` before commits/pushes and `chezmoi-sync status|apply|pull|push` for cross-machine dotfiles sync (see global `dev-ops` skill).

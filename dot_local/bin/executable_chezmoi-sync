@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Cross-machine chezmoi sync helper (laptop, draco host, and self-dispatching from ai-workspace).
+set -euo pipefail
+
+if ! command -v chezmoi >/dev/null 2>&1 || [[ ! -d "$HOME/.local/share/chezmoi/.git" ]]; then
+  quoted="$(printf '%q ' "$@")"
+  exec ssh draco "export PATH=\$PATH:/usr/local/bin:/usr/syno/bin:\$HOME/.local/bin; exec \$HOME/.local/bin/chezmoi-sync $quoted"
+fi
+
+export PATH="$PATH:/usr/local/bin:/usr/syno/bin:$HOME/.local/bin"
+CHEZ_DIR="$HOME/.local/share/chezmoi"
+
+usage() {
+  cat <<'USAGE'
+Usage: chezmoi-sync <command> [args...]
+
+Commands:
+  status            Show chezmoi drift, git status, and diff summary
+  apply             Apply chezmoi templates locally (chezmoi apply -v)
+  pull              Pull latest dotfiles.git and apply (chezmoi update --apply)
+  push "<message>"  Run git-guard preflight, sign-commit staged changes, and push dotfiles.git
+USAGE
+}
+
+cmd_status() {
+  echo "=== chezmoi git status (${CHEZ_DIR}) ==="
+  git -C "$CHEZ_DIR" status -sb
+  echo
+  echo "=== chezmoi target drift ==="
+  local st
+  st="$(chezmoi status)"
+  if [[ -z "$st" ]]; then
+    echo "  (in sync)"
+  else
+    printf '%s\n' "$st"
+  fi
+}
+
+cmd_apply() {
+  chezmoi apply -v
+}
+
+cmd_pull() {
+  chezmoi update --apply
+}
+
+cmd_push() {
+  local msg="${1:-}"
+  if [[ -z "$msg" ]]; then
+    echo "Error: commit message required (usage: chezmoi-sync push \"<message>\")" >&2
+    exit 1
+  fi
+  if [[ -z "$(git -C "$CHEZ_DIR" diff --cached --name-only)" ]]; then
+    echo "Error: no staged changes in ${CHEZ_DIR}. Stage desired files first with git -C ~/.local/share/chezmoi add ..." >&2
+    exit 1
+  fi
+  git-guard preflight "$CHEZ_DIR"
+  git -C "$CHEZ_DIR" commit -m "$msg"
+  git-guard verify-head "$CHEZ_DIR"
+  git -C "$CHEZ_DIR" push
+}
+
+cmd="${1:-}"
+shift || true
+case "$cmd" in
+  status) cmd_status "$@" ;;
+  apply)  cmd_apply "$@" ;;
+  pull)   cmd_pull "$@" ;;
+  push)   cmd_push "$@" ;;
+  -h|--help|"") usage ;;
+  *) echo "Unknown command: $cmd" >&2; usage >&2; exit 1 ;;
+esac
